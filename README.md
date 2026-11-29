@@ -22,3 +22,6 @@ Si lista parcului STB, in zilele in care s-a schimbat:
 Fisierele sunt copiate automat de workflow-ul
 `.github/workflows/copy-weekly-files.yml`, luni dupa miezul noptii si la
 fiecare 6 ore. Un fisier deja publicat nu mai este inlocuit.
+
+Toate fisierele unei saptamani sunt si intr-un release cu numele saptamanii
+(de exemplu `2026-W47`), in sectiunea Releases a repo-ului.
