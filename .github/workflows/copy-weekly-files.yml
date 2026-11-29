@@ -2,10 +2,14 @@ name: Copy the weekly files
 
 # The OpenTB server writes each finished week's files on Monday at 00:20
 # (Bucharest), and the STB fleet list (parc) at 00:25 on days it changed.
-# This copies new ones here; a file already here is never replaced.
+# This copies new ones here on Monday at 05:30 Bucharest time; a file
+# already here is never replaced. Cron runs in UTC, so both Monday times
+# are listed (summer, winter) and a run on Monday before 05:30 Bucharest
+# is skipped.
 on:
   schedule:
-    - cron: '35 22 * * 0'   # Monday 00:35 Bucharest in winter, 01:35 in summer
+    - cron: '30 2 * * 1'    # Monday 05:30 Bucharest in summer
+    - cron: '30 3 * * 1'    # Monday 05:30 Bucharest in winter
     - cron: '35 */6 * * *'  # every 6 hours, in case the server was off
   workflow_dispatch:
 
@@ -18,8 +22,19 @@ jobs:
   copy:
     runs-on: ubuntu-latest
     steps:
+      - name: Not before Monday 05:30 Bucharest
+        id: gate
+        run: |
+          now=$(TZ=Europe/Bucharest date +%u%H%M)
+          if [ "${{ github.event_name }}" = schedule ] && [ "$now" -lt 10530 ]; then
+            echo "Monday before 05:30 Bucharest: skipped"; echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.gate.outputs.go == 'true'
       - name: Copy new files
+        if: steps.gate.outputs.go == 'true'
         env:
           SERVER: https://beciuhosting.go.ro:1111
         run: |
@@ -43,6 +58,7 @@ jobs:
       # One release per ISO week with that week's files, so they are easy
       # to find and download. A file already in a release is not replaced.
       - name: Weekly releases
+        if: steps.gate.outputs.go == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -61,7 +77,7 @@ jobs:
           done
           for w in $(printf '%s\n' "${!files[@]}" | sort); do
             if ! gh release view "$w" >/dev/null 2>&1; then
-              gh release create "$w" --title "Saptamana $w" --notes "Fisierele saptamanii $w (luni-duminica, ora Romaniei). Fisierul fleet al saptamanii apare luni dupa miezul noptii. Aceleasi fisiere sunt si in folderele fleet/, ac-reports/ si parc/ din repo."
+              gh release create "$w" --title "Saptamana $w" --notes "Fisierele saptamanii $w (luni-duminica, ora Romaniei). Fisierul fleet al saptamanii apare luni la 05:30 (ora Romaniei). Aceleasi fisiere sunt si in folderele fleet/, ac-reports/ si parc/ din repo."
             fi
             have=$(gh release view "$w" --json assets --jq '.assets[].name')
             for f in ${files[$w]}; do
