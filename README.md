@@ -10,6 +10,8 @@ Fisierele saptamanale ale unui server OpenTB, cate unul pe saptamana ISO
 - `ac-reports/AAAA-Ssw.csv`: rapoartele de AC trimise pe server
   (`id_raport,data_raport,vehicul,stare`), fara nicio informatie despre
   cine le-a trimis.
+- `heating-reports/AAAA-Ssw.csv`: rapoartele de incalzire, in aceleasi
+  coloane ca rapoartele de AC.
 
 Si lista parcului STB, in zilele in care s-a schimbat:
 
@@ -24,4 +26,6 @@ Fisierele sunt copiate automat de workflow-ul
 la fiecare 6 ore. Un fisier deja publicat nu mai este inlocuit.
 
 Toate fisierele unei saptamani sunt si intr-un release cu numele saptamanii
-(de exemplu `2026-W47`), in sectiunea Releases a repo-ului.
+(de exemplu `2026-W47`), in sectiunea Releases a repo-ului. Acolo,
+rapoartele de AC si de incalzire au numele folderului in fata
+(`ac-reports_2026-W47.csv`), ca sa nu se confunde cu `2026-W47.csv` din fleet.

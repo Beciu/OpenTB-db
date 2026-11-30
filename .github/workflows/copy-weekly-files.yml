@@ -41,7 +41,7 @@ jobs:
           set -eu
           list=$(curl -fsS -m 60 "$SERVER/api/v1/exports")
           added=0
-          for kind in ac-reports fleet parc; do
+          for kind in ac-reports heating-reports fleet parc; do
             mkdir -p "$kind"
             for f in $(echo "$list" | jq -r --arg k "$kind" '(.[$k] // [])[]'); do
               [ -e "$kind/$f" ] && continue
@@ -70,17 +70,25 @@ jobs:
             esac
           }
           declare -A files=()
-          for f in fleet/* ac-reports/* parc/*; do
+          for f in fleet/* ac-reports/* heating-reports/* parc/*; do
             [ -f "$f" ] || continue
             w=$(week_of "$(basename "$f")")
             files[$w]="${files[$w]:-} $f"
           done
           for w in $(printf '%s\n' "${!files[@]}" | sort); do
             if ! gh release view "$w" >/dev/null 2>&1; then
-              gh release create "$w" --title "Saptamana $w" --notes "Fisierele saptamanii $w (luni-duminica, ora Romaniei). Fisierul fleet al saptamanii apare luni la 05:30 (ora Romaniei). Aceleasi fisiere sunt si in folderele fleet/, ac-reports/ si parc/ din repo."
+              gh release create "$w" --title "Saptamana $w" --notes "Fisierele saptamanii $w (luni-duminica, ora Romaniei). Fisierul fleet al saptamanii apare luni la 05:30 (ora Romaniei). Aceleasi fisiere sunt si in folderele fleet/, ac-reports/, heating-reports/ si parc/ din repo."
             fi
             have=$(gh release view "$w" --json assets --jq '.assets[].name')
             for f in ${files[$w]}; do
-              echo "$have" | grep -qxF "$(basename "$f")" || gh release upload "$w" "$f"
+              # The AC and heating files share their week name with the fleet
+              # CSV, so in a release they carry their folder in front.
+              case "$f" in
+                ac-reports/*|heating-reports/*) name="${f%%/*}_$(basename "$f")" ;;
+                *) name=$(basename "$f") ;;
+              esac
+              echo "$have" | grep -qxF "$name" && continue
+              mkdir -p "$RUNNER_TEMP/up"; cp "$f" "$RUNNER_TEMP/up/$name"
+              gh release upload "$w" "$RUNNER_TEMP/up/$name"
             done
           done
