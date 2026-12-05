@@ -1,7 +1,9 @@
 name: Copy the weekly files
 
 # The OpenTB server writes each finished week's files on Monday at 00:20
-# (Bucharest), and the STB fleet list (parc) at 00:25 on days it changed.
+# (Bucharest), and the STB fleet list (parc) at 00:25. Since 2026-12 parc is
+# one file per week too (parc_stb_2026-W50.csv); the older daily files
+# (parc_stb_DD.MM.YYYY.csv) stay as they were published.
 # This copies new ones here on Monday at 05:30 Bucharest time; a file
 # already here is never replaced. Cron runs in UTC, so both Monday times
 # are listed (summer, winter) and a run on Monday before 05:30 Bucharest
@@ -65,6 +67,7 @@ jobs:
           set -eu
           week_of() {
             case "$1" in
+              parc_stb_????-W??.csv) d=${1#parc_stb_}; echo "${d%.csv}" ;;
               parc_stb_*) d=${1#parc_stb_}; d=${d%.csv}; date -d "${d:6:4}-${d:3:2}-${d:0:2}" +%G-W%V ;;
               *) echo "${1%%.*}" ;;
             esac

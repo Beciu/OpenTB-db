@@ -13,13 +13,18 @@ Fisierele saptamanale ale unui server OpenTB, cate unul pe saptamana ISO
 - `heating-reports/AAAA-Ssw.csv`: rapoartele de incalzire, in aceleasi
   coloane ca rapoartele de AC.
 
-Si lista parcului STB, in zilele in care s-a schimbat:
+Si lista parcului STB, o data pe saptamana, asa cum era la sfarsitul
+saptamanii:
 
-- `parc/parc_stb_ZZ.LL.AAAA.csv`: toate vehiculele STB, in coloanele
+- `parc/parc_stb_AAAA-Ssw.csv`: toate vehiculele STB, in coloanele
   `fleet_no,transport_type,model,sub_model,original_model,registration,year_built,depot,history,notes`.
   Tramvaiele vin din fisierul de modele al OpenTB; autobuzele si
   troleibuzele sunt cele vazute live, cu modelul dupa numarul de parc si
   numarul de inmatriculare (de la mo-bi sau confirmat de 2 calatori).
+
+  Pana in decembrie 2026, lista era scrisa zilnic
+  (`parc/parc_stb_ZZ.LL.AAAA.csv`, in zilele in care s-a schimbat). Acele
+  fisiere raman asa cum au fost publicate.
 
 Fisierele sunt copiate automat de workflow-ul
 `.github/workflows/copy-weekly-files.yml`, luni la 05:30 (ora Romaniei) si
