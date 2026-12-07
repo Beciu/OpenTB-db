@@ -26,6 +26,16 @@ saptamanii:
   (`parc/parc_stb_ZZ.LL.AAAA.csv`, in zilele in care s-a schimbat). Acele
   fisiere raman asa cum au fost publicate.
 
+Si o copie, o singura data, a orarelor STB:
+
+- `gtfs-stb/gtfs_stb_2026-12-07.zip`: fisierul GTFS primit de la STB pe
+  7 decembrie 2026 (versiunea v199), publicat cu acordul STB. Contine
+  toate liniile STB (autobuz, tramvai, troleibuz, metrou), statiile,
+  cursele, orele de trecere pe la fiecare statie si traseele. Foloseste
+  aceleasi coduri de linii si de statii ca info.stb. Nu se actualizeaza:
+  orarele schimbate de STB dupa aceasta data nu sunt in fisier. Nu contine
+  zilele de sarbatoare.
+
 Fisierele sunt copiate automat de workflow-ul
 `.github/workflows/copy-weekly-files.yml`, luni la 05:30 (ora Romaniei) si
 la fiecare 6 ore. Un fisier deja publicat nu mai este inlocuit.
